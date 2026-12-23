@@ -22,6 +22,11 @@ const connectDB = async () => {
     console.log(`   Host: ${conn.connection.host}`);
     console.log(`   Database: ${conn.connection.name}`);
     console.log(`   Port: ${conn.connection.port}`);
+
+    // Bring database indexes in line with the Employee model
+    // (replaces the old unique indexes that blocked reusing deleted IDs and emails)
+    await require('../models/Employee').syncIndexes();
+    console.log('✅ Database indexes up to date');
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
     // Exit process with failure

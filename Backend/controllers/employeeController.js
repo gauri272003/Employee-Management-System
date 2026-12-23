@@ -3,7 +3,18 @@
  * Contains all business logic for employee operations
  */
 
+const mongoose = require('mongoose');
 const Employee = require('../models/Employee');
+
+// Escape special characters so user search text is matched literally
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Render the "not found" page for bad or unknown employee links
+const renderNotFound = (res) =>
+  res.status(404).render('error', {
+    message: 'Employee not found',
+    error: 'The requested employee does not exist or has been deleted',
+  });
 
 /**
  * @desc    Render Dashboard with statistics
@@ -141,10 +152,11 @@ exports.getAllEmployees = async (req, res) => {
 
     // Search by name, employee ID, or email
     if (search) {
+      const pattern = escapeRegex(String(search).trim());
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { employeeId: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { employeeId: { $regex: pattern, $options: 'i' } },
+        { email: { $regex: pattern, $options: 'i' } },
       ];
     }
 
@@ -182,6 +194,7 @@ exports.getAllEmployees = async (req, res) => {
  */
 exports.getEmployeeProfile = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return renderNotFound(res);
     const employee = await Employee.findOne({
       _id: req.params.id,
       isDeleted: false,
@@ -213,6 +226,7 @@ exports.getEmployeeProfile = async (req, res) => {
  */
 exports.renderEditForm = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return renderNotFound(res);
     const employee = await Employee.findOne({
       _id: req.params.id,
       isDeleted: false,
@@ -250,6 +264,7 @@ exports.renderEditForm = async (req, res) => {
  */
 exports.updateEmployee = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) return renderNotFound(res);
     const {
       name,
       email,
@@ -294,24 +309,22 @@ exports.updateEmployee = async (req, res) => {
   } catch (error) {
     console.error('Update Employee Error:', error);
 
-    // Handle duplicate email error
-    if (error.code === 11000) {
-      const employee = await Employee.findById(req.params.id);
+    // Duplicate email or validation error: show the form again with the message
+    if (error.code === 11000 || error.name === 'ValidationError') {
+      const original = await Employee.findById(req.params.id);
+      const message =
+        error.code === 11000
+          ? 'Email already exists'
+          : Object.values(error.errors).map((err) => err.message).join(', ');
+      // Keep what the user typed, plus the id and employee ID the form needs
       return res.status(400).render('edit-employee', {
-        title: `Edit ${employee.name}`,
-        employee: req.body,
-        error: 'Email already exists',
-      });
-    }
-
-    // Handle validation errors
-    if (error.name === 'ValidationError') {
-      const employee = await Employee.findById(req.params.id);
-      const messages = Object.values(error.errors).map((err) => err.message);
-      return res.status(400).render('edit-employee', {
-        title: `Edit ${employee.name}`,
-        employee: req.body,
-        error: messages.join(', '),
+        title: `Edit ${original ? original.name : 'Employee'}`,
+        employee: {
+          ...req.body,
+          _id: req.params.id,
+          employeeId: original ? original.employeeId : '',
+        },
+        error: message,
       });
     }
 
@@ -328,6 +341,9 @@ exports.updateEmployee = async (req, res) => {
  */
 exports.deleteEmployee = async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ success: false, message: 'Employee not found' });
+    }
     const employee = await Employee.findOne({
       _id: req.params.id,
       isDeleted: false,

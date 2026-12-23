@@ -21,7 +21,6 @@ const employeeSchema = new mongoose.Schema(
     employeeId: {
       type: String,
       required: [true, 'Employee ID is required'],
-      unique: true,
       trim: true,
       uppercase: true,
       match: [/^[A-Z0-9]+$/, 'Employee ID must contain only letters and numbers'],
@@ -31,11 +30,10 @@ const employeeSchema = new mongoose.Schema(
     email: {
       type: String,
       required: [true, 'Email is required'],
-      unique: true,
       lowercase: true,
       trim: true,
       match: [
-        /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/,
+        /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/,
         'Please provide a valid email address',
       ],
     },
@@ -112,8 +110,16 @@ const employeeSchema = new mongoose.Schema(
 );
 
 // Index for faster queries
-employeeSchema.index({ employeeId: 1 });
-employeeSchema.index({ email: 1 });
+// Employee ID and email must be unique among employees that are not deleted,
+// so a deleted employee's ID or email can be used again
+employeeSchema.index(
+  { employeeId: 1 },
+  { unique: true, partialFilterExpression: { isDeleted: false } }
+);
+employeeSchema.index(
+  { email: 1 },
+  { unique: true, partialFilterExpression: { isDeleted: false } }
+);
 employeeSchema.index({ isDeleted: 1 });
 
 // Virtual field to format salary
