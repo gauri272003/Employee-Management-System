@@ -1,7 +1,7 @@
 {
-  "name": "gyanvix-employee-management",
+  "name": "employee-hub",
   "version": "1.0.0",
-  "description": "Employee Management System for Gyanvix Company",
+  "description": "Employee management system built with Node.js, Express, MongoDB and EJS",
   "main": "Backend/server.js",
   "scripts": {
     "start": "node Backend/server.js",
@@ -15,7 +15,7 @@
     "mongodb",
     "ejs"
   ],
-  "author": "Gyanvix",
+  "author": "Gauri Kutarmare",
   "license": "ISC",
   "dependencies": {
     "dotenv": "^16.3.1",

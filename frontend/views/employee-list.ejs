@@ -107,10 +107,15 @@
                             </tr>
                         </thead>
                         <tbody>
-                            <% employees.forEach(employee => { %>
+                            <% employees.forEach((employee, i) => { %>
                                 <tr>
                                     <td class="fw-bold text-primary"><%= employee.employeeId %></td>
-                                    <td><%= employee.name %></td>
+                                    <td>
+                                        <div class="emp-cell">
+                                            <span class="avatar avatar-sm avatar-c<%= i % 6 %>"><%= employee.name.split(' ').filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') %></span>
+                                            <%= employee.name %>
+                                        </div>
+                                    </td>
                                     <td>
                                         <small>
                                             <i class="bi bi-envelope me-1"></i><%= employee.email %>
@@ -126,7 +131,7 @@
                                     </td>
                                     <td><%= employee.designation %></td>
                                     <td>
-                                        <span class="badge bg-<%= employee.status === 'Active' ? 'success' : 'secondary' %>">
+                                        <span class="pill <%= employee.status === 'Active' ? 'pill-active' : 'pill-inactive' %>">
                                             <i class="bi bi-<%= employee.status === 'Active' ? 'check-circle' : 'x-circle' %> me-1"></i>
                                             <%= employee.status %>
                                         </span>

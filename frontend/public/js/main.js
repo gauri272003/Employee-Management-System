@@ -1,5 +1,5 @@
 /**
- * GYANVIX EMPLOYEE MANAGEMENT SYSTEM
+ * EMPLOYEE HUB
  * Main JavaScript File
  */
 
@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function () {
   // Set max date for joining date
   setMaxJoiningDate();
 
-  console.log('✅ Gyanvix EMS initialized successfully');
+  console.log('✅ Employee Hub initialized successfully');
 });
 
 // ============================================
@@ -334,7 +334,7 @@ function printPage() {
 // EXPORT UTILITIES (for other scripts)
 // ============================================
 
-window.GyanvixUtils = {
+window.EmployeeHubUtils = {
   confirmAction,
   formatCurrency,
   formatDate,
@@ -349,6 +349,6 @@ window.GyanvixUtils = {
 // CONSOLE WELCOME MESSAGE
 // ============================================
 
-console.log('%c🏢 Gyanvix Employee Management System', 'color: #667eea; font-size: 20px; font-weight: bold;');
+console.log('%cEmployee Hub', 'color: #378ADD; font-size: 20px; font-weight: bold;');
 console.log('%cVersion 1.0.0', 'color: #6c757d; font-size: 14px;');
 console.log('%cDeveloped with ❤️ for efficient employee management', 'color: #6c757d; font-size: 12px;');

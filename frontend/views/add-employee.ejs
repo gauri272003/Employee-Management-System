@@ -66,7 +66,7 @@
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                                     <input type="email" class="form-control" id="email" name="email"
-                                           placeholder="employee@gyanvix.com"
+                                           placeholder="employee@company.com"
                                            value="<%= typeof formData !== 'undefined' ? formData.email || '' : '' %>"
                                            required>
                                 </div>
@@ -98,10 +98,10 @@
                                     Department <span class="text-danger">*</span>
                                 </label>
                                 <div class="input-group">
-                                    <span class="input-group-text bg-yellow text-black">
+                                    <span class="input-group-text">
                                         <i class="bi bi-building"></i>
                                     </span>
-                                    <select class="form-select bg-yellow text-black" id="department" name="department" required>
+                                    <select class="form-select" id="department" name="department" required>
                                         <option value="">Select Department</option>
                                         <option value="IT" <%= typeof formData !== 'undefined' && formData.department==='IT' ? 'selected' : '' %>>IT</option>
                                         <option value="HR" <%= typeof formData !== 'undefined' && formData.department==='HR' ? 'selected' : '' %>>HR</option>
@@ -186,10 +186,10 @@
                         <div class="row mt-4">
                             <div class="col-12">
                                 <div class="d-flex justify-content-end gap-2">
-                                    <a href="/employees" class="btn btn-yellow">
+                                    <a href="/employees" class="btn btn-outline-secondary">
                                         <i class="bi bi-x-circle me-2"></i>Cancel
                                     </a>
-                                    <button type="reset" class="btn btn-yellow">
+                                    <button type="reset" class="btn btn-outline-secondary">
                                         <i class="bi bi-arrow-counterclockwise me-2"></i>Reset
                                     </button>
                                     <button type="submit" class="btn btn-warning">
@@ -213,21 +213,3 @@
 </div>
 
 <%- include('layout/footer') %>
-
-<!-- Add this CSS somewhere in your main stylesheet -->
-<style>
-.bg-yellow { background-color: #ffeb3b !important; }
-.text-black { color: #000 !important; }
-
-.btn-yellow {
-    color: #ffeb3b;
-    border: 2px solid #ffeb3b;
-    background-color: transparent;
-    transition: all 0.2s;
-}
-.btn-yellow:hover {
-    color: #000;
-    background-color: #ffeb3b;
-    border-color: #ffeb3b;
-}
-</style>

@@ -1,5 +1,5 @@
 /**
- * GYANVIX EMPLOYEE MANAGEMENT SYSTEM
+ * EMPLOYEE HUB - EMPLOYEE MANAGEMENT SYSTEM
  * Main Server File - Entry Point
  */
 
@@ -80,7 +80,7 @@ const PORT = process.env.PORT || 3000;
 
 const server = app.listen(PORT, () => {
   console.log('╔════════════════════════════════════════════════╗');
-  console.log('║   GYANVIX EMPLOYEE MANAGEMENT SYSTEM           ║');
+  console.log('║   EMPLOYEE HUB                                 ║');
   console.log('╚════════════════════════════════════════════════╝');
   console.log('');
   console.log(`🚀 Server running in ${process.env.NODE_ENV || 'development'} mode`);
