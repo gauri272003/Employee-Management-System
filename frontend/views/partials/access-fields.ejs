@@ -1,0 +1,46 @@
+<%#
+  Role, manager and login password fields shared by the add and edit forms.
+  Needs: data (the form values), roles, roleLabels, managers, isEdit, hasPassword
+%>
+<div class="col-12"><hr class="form-sep"><h6 class="form-section"><i class="bi bi-shield-lock me-2"></i>Reporting &amp; login</h6></div>
+
+<div class="col-md-6">
+    <label for="manager" class="form-label">Reports to (manager)</label>
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person-up"></i></span>
+        <select class="form-select" id="manager" name="manager">
+            <option value="">No manager</option>
+            <% managers.forEach(m => { %>
+                <option value="<%= m._id %>" <%= String(data.manager || '') === String(m._id) ? 'selected' : '' %>><%= m.name %> (<%= m.employeeId %>)</option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="form-text">Only Managers, HR and Admins are listed. Their leave requests go to this person.</div>
+</div>
+
+<div class="col-md-6">
+    <label for="role" class="form-label">Role</label>
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-person-gear"></i></span>
+        <select class="form-select" id="role" name="role">
+            <% const currentRole = data.role || 'employee'; %>
+            <% if (!roles.includes(currentRole)) { %>
+                <option value="<%= currentRole %>" selected><%= roleLabels[currentRole] %> (only the admin can change)</option>
+            <% } %>
+            <% roles.forEach(r => { %>
+                <option value="<%= r %>" <%= currentRole === r ? 'selected' : '' %>><%= roleLabels[r] %></option>
+            <% }) %>
+        </select>
+    </div>
+    <div class="form-text">Employee: own data. Manager: their team + approvals. HR: everything except the activity log.</div>
+</div>
+
+<div class="col-md-6">
+    <label for="password" class="form-label"><%= isEdit ? 'Set a new login password' : 'Login password' %></label>
+    <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-key"></i></span>
+        <input type="password" class="form-control" id="password" name="password" minlength="8" autocomplete="new-password"
+               placeholder="<%= isEdit ? (hasPassword ? 'Leave blank to keep the current password' : 'No login yet: type one to create it') : 'At least 8 characters (optional)' %>">
+    </div>
+    <div class="form-text">The employee signs in with their email and this password. Leave blank for no login.</div>
+</div>

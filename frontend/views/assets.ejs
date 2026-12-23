@@ -1,0 +1,66 @@
+<%- include('layout/header') %>
+<% const pill = { available: 'pill-active', assigned: 'pill-pending', retired: 'pill-muted' }; %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4"><a href="?status=available" class="stat-tile tone-teal"><div class="stat-top"><span>Available</span><i class="bi bi-box"></i></div><div class="stat-value"><%= counts.available || 0 %></div><div class="stat-note">Ready to hand out</div></a></div>
+        <div class="col-sm-4"><a href="?status=assigned" class="stat-tile tone-amber"><div class="stat-top"><span>Assigned</span><i class="bi bi-person-workspace"></i></div><div class="stat-value"><%= counts.assigned || 0 %></div><div class="stat-note">With employees</div></a></div>
+        <div class="col-sm-4"><a href="?status=retired" class="stat-tile tone-coral"><div class="stat-top"><span>Retired</span><i class="bi bi-archive"></i></div><div class="stat-value"><%= counts.retired || 0 %></div><div class="stat-note">No longer used</div></a></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head flex-wrap gap-2">
+                    <h5><i class="bi bi-laptop me-2"></i>Assets (<%= assets.length %>)</h5>
+                    <form method="GET" class="d-flex gap-2">
+                        <select name="type" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">All types</option><% types.forEach(t => { %><option <%= filters.type === t ? 'selected' : '' %>><%= t %></option><% }) %></select>
+                        <select name="status" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">Any status</option><% ['available','assigned','retired'].forEach(s => { %><option value="<%= s %>" <%= filters.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select>
+                    </form>
+                </div>
+                <% if (assets.length) { %>
+                <div class="table-responsive">
+                <table class="table align-middle mini-table">
+                    <thead><tr><th>Tag</th><th>Item</th><th>Status</th><th>With</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <% assets.forEach(a => { %>
+                        <tr>
+                            <td><strong><%= a.tag %></strong></td>
+                            <td><%= a.type %>: <%= a.name %><div class="small text-secondary"><%= a.serialNumber ? 'S/N ' + a.serialNumber : '' %><% if (a.history.length) { %> · used by <%= a.history.length %> <%= a.history.length === 1 ? 'person' : 'people' %><% } %></div></td>
+                            <td><span class="pill <%= pill[a.status] %>"><%= a.status %></span></td>
+                            <td><% if (a.assignedTo) { %><a href="/employees/<%= a.assignedTo._id %>"><%= a.assignedTo.name %></a><div class="small text-secondary">since <%= new Date(a.assignedAt).toLocaleDateString('en-IN') %></div><% } else { %>—<% } %></td>
+                            <td class="text-end">
+                                <% if (a.status === 'available') { %>
+                                    <form action="/assets/<%= a._id %>/assign" method="POST" class="d-inline-flex gap-1">
+                                        <select name="employee" class="form-select form-select-sm" required><option value="">Assign to…</option><% employees.forEach(e => { %><option value="<%= e._id %>"><%= e.name %></option><% }) %></select>
+                                        <button class="btn btn-sm btn-primary">Assign</button>
+                                    </form>
+                                <% } else if (a.status === 'assigned') { %>
+                                    <form action="/assets/<%= a._id %>/return" method="POST" class="d-inline"><button class="btn btn-sm btn-outline-light">Mark returned</button></form>
+                                <% } %>
+                                <% if (a.status !== 'assigned') { %>
+                                    <form action="/assets/<%= a._id %>/retire" method="POST" class="d-inline"><button class="btn btn-sm btn-outline-secondary" title="<%= a.status === 'retired' ? 'Back in stock' : 'Retire' %>"><i class="bi bi-<%= a.status === 'retired' ? 'arrow-counterclockwise' : 'archive' %>"></i></button></form>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+                </div>
+                <% } else { %><div class="empty"><i class="bi bi-laptop"></i><p>No assets here yet.</p></div><% } %>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-plus-circle me-2"></i>Add asset</h5></div>
+                <form action="/assets" method="POST" class="d-grid gap-3">
+                    <div><label class="form-label">Asset tag</label><input name="tag" class="form-control" required maxlength="30" placeholder="e.g. LAP-0012"></div>
+                    <div><label class="form-label">Type</label><select name="type" class="form-select"><% types.forEach(t => { %><option><%= t %></option><% }) %></select></div>
+                    <div><label class="form-label">Name / model</label><input name="name" class="form-control" required maxlength="80" placeholder="e.g. Dell Latitude 5440"></div>
+                    <div><label class="form-label">Serial number</label><input name="serialNumber" class="form-control" maxlength="60"></div>
+                    <button class="btn btn-primary">Add asset</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>

@@ -27,6 +27,17 @@ const connectDB = async () => {
     // (replaces the old unique indexes that blocked reusing deleted IDs and emails)
     await require('../models/Employee').syncIndexes();
     console.log('✅ Database indexes up to date');
+
+    // First run: add the standard departments
+    await require('../models/Department').seedDefaults();
+
+    // Older employee records (from before roles and leave) get the defaults
+    const Employee = require('../models/Employee');
+    await Employee.updateMany({ role: { $exists: false } }, { $set: { role: 'employee' } });
+    await Employee.updateMany(
+      { leaveBalance: { $exists: false } },
+      { $set: { leaveBalance: { casual: 12, sick: 8, earned: 15 } } }
+    );
   } catch (error) {
     console.error(`❌ MongoDB Connection Error: ${error.message}`);
     // Exit process with failure

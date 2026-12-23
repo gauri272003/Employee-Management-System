@@ -456,3 +456,121 @@ a.stat-tile:hover .stat-note::after { opacity: 1; }
 a.bar-row { color: inherit; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; }
 a.bar-row:hover { background: var(--panel-2); color: inherit; }
 html { scroll-behavior: smooth; }
+
+/* =========================================================
+   HR features: roles, attendance, leave, payroll, exit, assets
+   ========================================================= */
+.sidebar { overflow-y: auto; gap: 20px; }
+.side-nav { gap: 2px; }
+.side-nav .side-label { margin-top: 12px; }
+.side-nav .side-label:first-child { margin-top: 0; }
+.side-link { padding: 8px 12px; }
+
+.text-teal { color: var(--teal) !important; }
+.text-coral { color: var(--coral) !important; }
+.text-amber { color: var(--amber) !important; }
+.text-blue { color: var(--blue-soft) !important; }
+
+.pill-pending { background: rgba(250, 199, 117, 0.12); color: var(--amber); border: 1px solid rgba(250, 199, 117, 0.35); text-transform: capitalize; }
+.pill-muted { background: rgba(157, 184, 214, 0.10); color: var(--text-soft); border: 1px solid var(--line-strong); text-transform: capitalize; }
+.pill-active, .pill-inactive { text-transform: capitalize; }
+a.pill { text-decoration: none; }
+
+.role-chip { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; vertical-align: middle; }
+.role-admin { background: rgba(240, 153, 123, 0.16); color: var(--coral); }
+.role-hr { background: rgba(175, 169, 236, 0.18); color: var(--violet); }
+.role-manager { background: rgba(55, 138, 221, 0.18); color: var(--blue-soft); }
+.role-employee { background: rgba(157, 184, 214, 0.10); color: var(--text-soft); }
+
+.avatar-xl { width: 88px; height: 88px; font-size: 30px; }
+.mini-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-dim); margin-bottom: 6px; }
+.form-sep { border-color: var(--line); opacity: 1; margin: 6px 0 4px; }
+.form-section { color: var(--blue-soft); font-weight: 600; font-size: 14px; margin: 0; }
+
+/* Key-value lists */
+.kv-list { list-style: none; padding: 0; margin: 0; }
+.kv-list li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--line); font-size: 14px; }
+.kv-list li:last-child { border-bottom: 0; }
+.kv-list li > span:first-child { min-width: 110px; color: var(--text-dim); font-size: 13px; }
+.kv-list li.kv-total { font-weight: 700; border-top: 1px solid var(--line-strong); border-bottom: 0; }
+.kv-list li.is-past { opacity: 0.5; }
+
+/* Compact tables */
+.mini-table { --bs-table-bg: transparent; margin-bottom: 0; }
+.mini-table th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim); font-weight: 600; border-bottom-color: var(--line-strong); }
+.mini-table td { border-bottom-color: var(--line); font-size: 14px; }
+.decide-form { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+.decide-form input { max-width: 180px; }
+
+/* Dashboard personal strip */
+.me-strip { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; background: linear-gradient(120deg, #12263F 0%, #0C447C 140%); }
+.me-hello { flex: 1; min-width: 220px; }
+.me-balance { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; color: var(--text-soft); font-size: 13px; }
+.me-balance strong { color: var(--text); font-size: 18px; margin-right: 2px; }
+.me-actions { display: flex; gap: 8px; align-items: center; }
+.people-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 16px; }
+.people-grid .person-row { border-bottom: 1px solid var(--line); }
+
+/* Announcements */
+.announce { padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.announce:last-child { border-bottom: 0; }
+.announce-title { font-weight: 600; }
+.announce-body { color: var(--text-soft); font-size: 14px; white-space: pre-line; margin: 2px 0 4px; }
+.announce-meta { font-size: 12px; color: var(--text-dim); }
+
+/* Month navigation */
+.month-nav { display: flex; align-items: center; gap: 10px; }
+
+/* Attendance colours */
+.c-p { --c: var(--teal); --cb: rgba(93, 202, 165, 0.16); }
+.c-l { --c: var(--amber); --cb: rgba(250, 199, 117, 0.16); }
+.c-h { --c: var(--violet); --cb: rgba(175, 169, 236, 0.16); }
+.c-w { --c: var(--text-dim); --cb: rgba(111, 138, 170, 0.08); }
+.c-a { --c: var(--coral); --cb: rgba(240, 153, 123, 0.16); }
+.c-x { --c: var(--line-strong); --cb: transparent; }
+
+.clock { font-size: 44px; font-weight: 700; letter-spacing: -1px; color: var(--text); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-head { font-size: 11px; text-transform: uppercase; color: var(--text-dim); text-align: center; padding-bottom: 4px; }
+.cal-day { min-height: 74px; border-radius: 10px; padding: 6px 8px; background: var(--cb); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; overflow: hidden; }
+.cal-day.is-today { outline: 2px solid var(--blue); }
+.cal-num { font-weight: 700; font-size: 14px; }
+.cal-tag { font-size: 11px; color: var(--c); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cal-time { font-size: 10px; color: var(--text-dim); }
+
+.legend-inline { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--text-soft); }
+.legend-inline .sq { display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: var(--c); margin-right: 5px; }
+.att-wrap { max-height: 70vh; }
+.att-table { border-collapse: separate; border-spacing: 2px; font-size: 12px; }
+.att-table th { color: var(--text-dim); font-weight: 600; text-align: center; padding: 4px 2px; position: sticky; top: 0; background: var(--panel); }
+.att-table th.is-today { color: var(--blue-soft); }
+.att-table td { text-align: center; padding: 0; }
+.att-table .att-name { text-align: left; min-width: 160px; padding-right: 10px; position: sticky; left: 0; background: var(--panel); white-space: nowrap; }
+.att-cell { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; border-radius: 6px; background: var(--cb); color: var(--c); font-weight: 700; font-size: 11px; }
+
+/* Payslip */
+.net-box { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding: 16px 20px; border-radius: 10px; background: rgba(93, 202, 165, 0.12); border: 1px solid rgba(93, 202, 165, 0.35); }
+.net-box span { color: var(--teal); font-weight: 600; }
+.net-box strong { font-size: 26px; color: var(--teal); }
+
+/* Exit stepper and checklists */
+.stepper { display: flex; gap: 8px; flex-wrap: wrap; }
+.step { flex: 1; min-width: 150px; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); color: var(--text-dim); font-size: 13px; font-weight: 500; }
+.step span { width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--bg-deep); font-weight: 700; }
+.step.done { color: var(--teal); border-color: rgba(93, 202, 165, 0.4); }
+.step.done span { background: rgba(93, 202, 165, 0.2); }
+.step.now { color: var(--text); border-color: var(--blue); background: rgba(55, 138, 221, 0.12); }
+.step.now span { background: var(--blue); }
+.check-list { list-style: none; padding: 0; margin: 0; }
+.check-list li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--line); }
+.check-list li:last-child { border-bottom: 0; }
+.check-list li > i { font-size: 18px; color: var(--text-dim); }
+.check-list li.ok > i { color: var(--teal); }
+.check-list form input { max-width: 140px; }
+
+@media (max-width: 900px) {
+  .side-nav .side-label { display: none; }
+  .cal-day { min-height: 54px; }
+  .cal-tag, .cal-time { display: none; }
+  .me-strip { gap: 14px; }
+}

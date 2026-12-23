@@ -1,0 +1,124 @@
+<%- include('layout/header') %>
+<%
+    const nice = (k) => k ? new Date(k + 'T00:00:00Z').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '-';
+    const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN');
+    const flow = ['pending_manager', 'clearance', 'settlement', 'completed'];
+    const at = flow.indexOf(r.status);
+    const emp = r.employee;
+    const isHrActor = ri.hr && !ri.own;
+%>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="panel mb-4">
+        <div class="panel-head flex-wrap gap-2">
+            <div><h4 class="mb-0"><%= emp.name %></h4><div class="small text-secondary"><%= emp.employeeId %> · <%= emp.designation %>, <%= emp.department %> · Manager: <%= manager ? manager.name : 'none' %></div></div>
+            <a href="/exit" class="btn btn-sm btn-outline-light">Back</a>
+        </div>
+        <% if (r.status === 'rejected' || r.status === 'withdrawn') { %>
+            <span class="pill <%= r.status === 'rejected' ? 'pill-inactive' : 'pill-muted' %>"><%= stages[r.status] %></span>
+            <% if (r.managerComment) { %><p class="mt-2 mb-0">“<%= r.managerComment %>” – <%= r.managerDecisionBy %></p><% } %>
+        <% } else { %>
+        <div class="stepper">
+            <% flow.forEach((s, i) => { %><div class="step <%= i < at || r.status === 'completed' ? 'done' : i === at ? 'now' : '' %>"><span><%= i + 1 %></span><%= stages[s] %></div><% }) %>
+        </div>
+        <% } %>
+        <div class="row g-3 mt-2 small">
+            <div class="col-md-4"><span class="text-secondary">Reason</span><div><%= r.reason %></div></div>
+            <div class="col-md-4"><span class="text-secondary">Requested last day</span><div><%= nice(r.requestedLastDay) %></div></div>
+            <div class="col-md-4"><span class="text-secondary">Agreed last day</span><div><%= nice(r.lastWorkingDay) %></div></div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <% if (r.status === 'pending_manager' && (ri.decide || ri.hrOverride)) { %>
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-person-check me-2"></i>Manager decision</h5></div>
+                <% if (!ri.decide) { %><p class="small text-amber">You are HR deciding in place of the manager.</p><% } %>
+                <form action="/exit/<%= r._id %>/decide" method="POST" class="d-grid gap-2">
+                    <label class="form-label mb-0">Last working day</label>
+                    <input type="date" name="lastWorkingDay" class="form-control" value="<%= r.requestedLastDay %>">
+                    <input name="comment" class="form-control" placeholder="Comment (optional)" maxlength="300">
+                    <div class="d-flex gap-2"><button name="decision" value="approve" class="btn btn-success flex-fill">Accept</button><button name="decision" value="reject" class="btn btn-outline-danger flex-fill">Reject</button></div>
+                </form>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (['clearance', 'settlement', 'completed'].includes(r.status)) { %>
+        <div class="col-lg-6">
+            <div class="panel h-100">
+                <div class="panel-head"><h5><i class="bi bi-ui-checks me-2"></i>Department clearance</h5></div>
+                <ul class="check-list">
+                    <% r.clearance.forEach(c => { %>
+                        <li class="<%= c.cleared ? 'ok' : '' %>">
+                            <i class="bi bi-<%= c.cleared ? 'check-circle-fill' : 'circle' %>"></i>
+                            <div class="flex-fill"><strong><%= c.department %></strong>
+                                <% if (c.cleared) { %><div class="small text-secondary">by <%= c.clearedBy %><%= c.note ? ' · ' + c.note : '' %></div><% } %></div>
+                            <% if (!c.cleared && isHrActor && r.status === 'clearance') { %>
+                                <form action="/exit/<%= r._id %>/clear" method="POST" class="d-flex gap-1">
+                                    <input type="hidden" name="department" value="<%= c.department %>">
+                                    <input name="note" class="form-control form-control-sm" placeholder="Note" maxlength="200">
+                                    <button class="btn btn-sm btn-success">Clear</button>
+                                </form>
+                            <% } %>
+                        </li>
+                    <% }) %>
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="panel h-100">
+                <div class="panel-head"><h5><i class="bi bi-laptop me-2"></i>Asset return</h5></div>
+                <% if (assets.length) { %>
+                    <ul class="check-list">
+                        <% assets.forEach(a => { %>
+                            <li><i class="bi bi-exclamation-circle text-amber"></i><div class="flex-fill"><strong><%= a.tag %></strong> <%= a.type %>: <%= a.name %></div>
+                                <% if (isHrActor) { %><form action="/exit/<%= r._id %>/return-asset" method="POST"><input type="hidden" name="asset" value="<%= a._id %>"><button class="btn btn-sm btn-outline-light">Mark returned</button></form><% } %></li>
+                        <% }) %>
+                    </ul>
+                    <p class="small text-secondary mb-0">IT clearance needs every asset back first.</p>
+                <% } else { %>
+                    <p class="mb-0"><i class="bi bi-check-circle-fill text-teal me-1"></i>No company assets held.</p>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (r.status === 'settlement' && isHrActor) { %>
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-calculator me-2"></i>Final settlement</h5></div>
+                <form action="/exit/<%= r._id %>/settle" method="POST" class="row g-2" onsubmit="return confirm('Complete this exit? The employee will be marked inactive.')">
+                    <div class="col-6"><label class="form-label small">Pending salary</label><input type="number" min="0" name="pendingSalary" class="form-control" value="<%= suggested.pendingSalary %>"></div>
+                    <div class="col-6"><label class="form-label small">Leave encashment (<%= emp.leaveBalance.earned %> earned days)</label><input type="number" min="0" name="leaveEncashment" class="form-control" value="<%= suggested.leaveEncashment %>"></div>
+                    <div class="col-6"><label class="form-label small">Bonus</label><input type="number" min="0" name="bonus" class="form-control" value="0"></div>
+                    <div class="col-6"><label class="form-label small">Deductions (notice, loans…)</label><input type="number" min="0" name="deductions" class="form-control" value="0"></div>
+                    <div class="col-12 d-grid mt-2"><button class="btn btn-primary">Complete settlement &amp; exit</button></div>
+                </form>
+                <p class="small text-secondary mt-2 mb-0">Suggested values use salary ÷ 30 per day. Change them as needed.</p>
+            </div>
+        </div>
+        <% } %>
+
+        <% if (r.status === 'completed') { %>
+        <div class="col-lg-6">
+            <div class="panel h-100">
+                <div class="panel-head"><h5><i class="bi bi-award me-2"></i>Settlement &amp; letters</h5></div>
+                <ul class="kv-list">
+                    <li><span>Pending salary</span><%= inr(r.settlement.pendingSalary) %></li>
+                    <li><span>Leave encashment</span><%= inr(r.settlement.leaveEncashment) %></li>
+                    <li><span>Bonus</span><%= inr(r.settlement.bonus) %></li>
+                    <li><span>Deductions</span>- <%= inr(r.settlement.deductions) %></li>
+                    <li class="kv-total"><span>Total paid</span><%= inr(r.settlement.total) %></li>
+                </ul>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="/exit/<%= r._id %>/letter/relieving" target="_blank" class="btn btn-outline-danger flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>Relieving letter</a>
+                    <a href="/exit/<%= r._id %>/letter/experience" target="_blank" class="btn btn-outline-danger flex-fill"><i class="bi bi-file-earmark-pdf me-1"></i>Experience letter</a>
+                </div>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+<%- include('layout/footer') %>

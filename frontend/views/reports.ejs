@@ -1,0 +1,30 @@
+<%- include('layout/header') %>
+<div class="container-fluid px-0">
+    <div class="row g-4">
+        <% [['attendance', 'Attendance report', 'bi-calendar-check', 'Present, leave and absent days plus hours worked for each person. The Excel file also has a day-by-day sheet.'],
+            ['leave', 'Leave report', 'bi-airplane', 'Every leave request that falls in the month, with type, days, status and who decided.']].forEach(([kind, name, icon, text]) => { %>
+            <div class="col-lg-6">
+                <div class="panel h-100">
+                    <div class="panel-head"><h5><i class="bi <%= icon %> me-2"></i><%= name %></h5></div>
+                    <p class="text-secondary"><%= text %></p>
+                    <form action="/reports/<%= kind %>" method="GET" class="row g-2 align-items-end">
+                        <div class="col-sm-4"><label class="form-label small">Month</label><input type="month" name="month" value="<%= month %>" class="form-control" required></div>
+                        <div class="col-sm-4"><label class="form-label small">Department</label><select name="department" class="form-select"><option value="">All</option><% departments.forEach(d => { %><option><%= d.name %></option><% }) %></select></div>
+                        <div class="col-sm-4 d-flex gap-2">
+                            <button name="format" value="xlsx" class="btn btn-excel flex-fill"><i class="bi bi-file-earmark-excel me-1"></i>Excel</button>
+                            <button name="format" value="pdf" class="btn btn-outline-danger flex-fill" formtarget="_blank"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+        <div class="col-12">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-people me-2"></i>Employee list</h5></div>
+                <p class="text-secondary mb-2">The full employee list (with any search or filter) is on the Employees page.</p>
+                <a href="/employees/export" class="btn btn-excel"><i class="bi bi-file-earmark-excel me-1"></i>Download all employees</a>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>

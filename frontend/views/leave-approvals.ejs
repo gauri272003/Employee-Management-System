@@ -1,0 +1,47 @@
+<%- include('layout/header') %>
+<% const statusPill = { pending: 'pill-pending', approved: 'pill-active', rejected: 'pill-inactive', cancelled: 'pill-muted' }; %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="panel">
+        <div class="panel-head flex-wrap gap-2">
+            <h5><i class="bi bi-check2-square me-2"></i>Leave requests</h5>
+            <div class="btn-group btn-group-sm">
+                <% ['pending', 'approved', 'rejected', 'all'].forEach(s => { %>
+                    <a href="?status=<%= s %>" class="btn <%= status === s ? 'btn-primary' : 'btn-outline-light' %> text-capitalize"><%= s %></a>
+                <% }) %>
+            </div>
+        </div>
+        <% if (leaves.length) { %>
+        <div class="table-responsive">
+        <table class="table align-middle mini-table">
+            <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Balance</th><th class="text-end">Decision</th></tr></thead>
+            <tbody>
+            <% leaves.forEach(l => { %>
+                <tr>
+                    <td><a href="/employees/<%= l.employee._id %>"><strong><%= l.employee.name %></strong></a><div class="small text-secondary"><%= l.employee.department %> · <%= l.employee.designation %></div></td>
+                    <td><%= types[l.type] %></td>
+                    <td class="text-nowrap"><%= fmt(l.from) %><%= l.to !== l.from ? ' – ' + fmt(l.to) : '' %></td>
+                    <td><%= l.days %></td>
+                    <td class="small" style="max-width:240px"><%= l.reason %></td>
+                    <td class="small"><%= l.type === 'unpaid' ? '—' : l.employee.leaveBalance[l.type] + ' left' %></td>
+                    <td class="text-end">
+                        <% if (l.status === 'pending' && canDecide(l)) { %>
+                            <form action="/leaves/<%= l._id %>/decide" method="POST" class="decide-form">
+                                <input name="comment" class="form-control form-control-sm" placeholder="Comment (optional)" maxlength="300">
+                                <button name="decision" value="approve" class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button>
+                                <button name="decision" value="reject" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i> Reject</button>
+                            </form>
+                        <% } else { %>
+                            <span class="pill <%= statusPill[l.status] %>"><%= l.status %></span>
+                            <% if (l.decidedBy) { %><div class="small text-secondary">by <%= l.decidedBy %></div><% } %>
+                        <% } %>
+                    </td>
+                </tr>
+            <% }) %>
+            </tbody>
+        </table>
+        </div>
+        <% } else { %><div class="empty"><i class="bi bi-inbox"></i><p>No <%= status === 'all' ? '' : status %> requests.</p></div><% } %>
+    </div>
+</div>
+<%- include('layout/footer') %>

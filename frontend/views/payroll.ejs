@@ -1,0 +1,78 @@
+<%- include('layout/header') %>
+<% const inr = (n) => '₹' + Math.round(n || 0).toLocaleString('en-IN'); %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <% if (isHr) { %>
+        <div class="row g-3 mb-4">
+            <div class="col-md-4"><div class="stat-tile tone-blue"><div class="stat-top"><span>Gross pay</span><i class="bi bi-cash"></i></div><div class="stat-value"><%= inr(totals.gross) %></div><div class="stat-note"><%= slips.length %> payslips · <%= monthLabel %></div></div></div>
+            <div class="col-md-4"><div class="stat-tile tone-coral"><div class="stat-top"><span>Deductions</span><i class="bi bi-dash-circle"></i></div><div class="stat-value"><%= inr(totals.deductions) %></div><div class="stat-note">PF, tax, unpaid leave</div></div></div>
+            <div class="col-md-4"><div class="stat-tile tone-teal"><div class="stat-top"><span>Net pay</span><i class="bi bi-wallet2"></i></div><div class="stat-value"><%= inr(totals.net) %></div><div class="stat-note">To be paid out</div></div></div>
+        </div>
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="panel">
+                    <div class="panel-head flex-wrap gap-2">
+                        <h5><i class="bi bi-receipt me-2"></i>Payslips · <%= monthLabel %></h5>
+                        <form method="GET" class="d-flex gap-2"><input type="month" name="month" value="<%= month %>" max="<%= currentMonth %>" class="form-control form-control-sm" onchange="this.form.submit()"></form>
+                    </div>
+                    <% if (slips.length) { %>
+                    <div class="table-responsive">
+                    <table class="table align-middle mini-table">
+                        <thead><tr><th>Employee</th><th class="text-end">Gross</th><th class="text-end">Deductions</th><th class="text-end">Net</th><th class="text-end">Unpaid days</th><th class="text-end">Payslip</th></tr></thead>
+                        <tbody>
+                        <% slips.forEach(s => { %>
+                            <tr>
+                                <td><strong><%= s.employee.name %></strong><div class="small text-secondary"><%= s.employee.employeeId %> · <%= s.employee.department %></div></td>
+                                <td class="text-end"><%= inr(s.gross) %></td><td class="text-end text-coral"><%= inr(s.totalDeductions) %></td><td class="text-end fw-bold text-teal"><%= inr(s.net) %></td>
+                                <td class="text-end"><%= s.unpaidDays %></td>
+                                <td class="text-end text-nowrap"><a href="/payroll/<%= s._id %>" class="btn btn-sm btn-outline-light">View</a> <a href="/payroll/<%= s._id %>/pdf" class="btn btn-sm btn-outline-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a></td>
+                            </tr>
+                        <% }) %>
+                        </tbody>
+                    </table>
+                    </div>
+                    <% } else { %><div class="empty"><i class="bi bi-receipt"></i><p>No payslips for <%= monthLabel %> yet. Run payroll on the right.</p></div><% } %>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="panel">
+                    <div class="panel-head"><h5><i class="bi bi-play-circle me-2"></i>Run payroll</h5></div>
+                    <form action="/payroll/generate" method="POST" class="d-grid gap-2">
+                        <input type="month" name="month" class="form-control" value="<%= month %>" max="<%= currentMonth %>" required>
+                        <label class="form-check small"><input type="checkbox" class="form-check-input" name="overwrite" value="1"> Re-create payslips that already exist</label>
+                        <button class="btn btn-primary"><i class="bi bi-lightning-charge me-1"></i>Generate for all active employees</button>
+                    </form>
+                    <hr>
+                    <div class="mini-label mb-2">One employee, with bonus or tax</div>
+                    <form action="/payroll/generate" method="POST" class="d-grid gap-2">
+                        <input type="hidden" name="month" value="<%= month %>">
+                        <select name="employee" class="form-select" required><% employees.forEach(e => { %><option value="<%= e._id %>"><%= e.name %> · <%= inr(e.salary) %></option><% }) %></select>
+                        <div class="row g-2">
+                            <div class="col-4"><input type="number" min="0" name="bonus" class="form-control" placeholder="Bonus"></div>
+                            <div class="col-4"><input type="number" min="0" name="incomeTax" class="form-control" placeholder="TDS" title="Leave empty to estimate automatically"></div>
+                            <div class="col-4"><input type="number" min="0" name="other" class="form-control" placeholder="Other" title="Other deductions"></div>
+                        </div>
+                        <button class="btn btn-outline-light">Generate payslip</button>
+                    </form>
+                    <p class="small text-secondary mt-3 mb-0">Breakup: basic 50%, HRA 20%, special allowance the rest. Deductions: PF 12% of basic (max ₹1,800), professional tax ₹200, TDS estimate, and unpaid leave days.</p>
+                </div>
+            </div>
+        </div>
+    <% } else { %>
+        <div class="panel">
+            <div class="panel-head"><h5><i class="bi bi-receipt me-2"></i>My payslips</h5></div>
+            <% if (slips.length) { %>
+            <table class="table align-middle mini-table">
+                <thead><tr><th>Month</th><th class="text-end">Gross</th><th class="text-end">Deductions</th><th class="text-end">Net pay</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                <% slips.forEach(s => { %>
+                    <tr><td><strong><%= monthName(s.month) %></strong></td><td class="text-end"><%= inr(s.gross) %></td><td class="text-end text-coral"><%= inr(s.totalDeductions) %></td><td class="text-end fw-bold text-teal"><%= inr(s.net) %></td>
+                        <td class="text-end text-nowrap"><a href="/payroll/<%= s._id %>" class="btn btn-sm btn-outline-light">View</a> <a href="/payroll/<%= s._id %>/pdf" class="btn btn-sm btn-outline-danger" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a></td></tr>
+                <% }) %>
+                </tbody>
+            </table>
+            <% } else { %><div class="empty"><i class="bi bi-receipt"></i><p>No payslips yet. They appear here once HR runs payroll.</p></div><% } %>
+        </div>
+    <% } %>
+</div>
+<%- include('layout/footer') %>

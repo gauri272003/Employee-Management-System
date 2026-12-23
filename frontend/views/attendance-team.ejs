@@ -1,0 +1,57 @@
+<%- include('layout/header') %>
+<% const cls = { P: 'c-p', L: 'c-l', H: 'c-h', W: 'c-w', A: 'c-a', '': 'c-x' }; const extra = department ? '&department=' + encodeURIComponent(department) : ''; %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="panel">
+        <div class="panel-head flex-wrap gap-2">
+            <h5><i class="bi bi-calendar3 me-2"></i>Attendance · <%= rows.length %> people</h5>
+            <div class="d-flex gap-2 align-items-center flex-wrap">
+                <form method="GET" class="d-flex gap-2">
+                    <input type="hidden" name="month" value="<%= month %>">
+                    <select name="department" class="form-select form-select-sm" onchange="this.form.submit()">
+                        <option value="">All departments</option>
+                        <% departments.forEach(d => { %><option <%= department === d.name ? 'selected' : '' %>><%= d.name %></option><% }) %>
+                    </select>
+                </form>
+                <%- include('partials/month-nav', { extra }) %>
+                <% if (can('viewReports')) { %><a class="btn btn-sm btn-excel" href="/reports/attendance?month=<%= month %><%= extra %>"><i class="bi bi-file-earmark-excel me-1"></i>Excel</a><% } %>
+            </div>
+        </div>
+        <div class="legend-inline mb-2">
+            <span><i class="sq c-p"></i>Present</span><span><i class="sq c-l"></i>Leave</span><span><i class="sq c-h"></i>Holiday</span><span><i class="sq c-w"></i>Weekend</span><span><i class="sq c-a"></i>Absent</span>
+        </div>
+        <div class="table-responsive att-wrap">
+            <table class="att-table">
+                <thead><tr><th class="att-name">Employee</th>
+                    <% days.forEach(d => { %><th class="<%= d === today ? 'is-today' : '' %>" title="<%= holidayMap[d] || '' %>"><%= Number(d.slice(8)) %></th><% }) %>
+                    <th>P</th><th>L</th><th>A</th></tr></thead>
+                <tbody>
+                <% rows.forEach(r => { %>
+                    <tr>
+                        <td class="att-name"><a href="/employees/<%= r.employee._id %>"><%= r.employee.name %></a></td>
+                        <% r.cells.forEach(c => { %><td><span class="att-cell <%= cls[c.code] %>" title="<%= c.key %><%= c.record && c.record.checkIn ? ' · ' + timeLabel(c.record.checkIn) : '' %>"><%= c.code %></span></td><% }) %>
+                        <td class="fw-bold text-teal"><%= r.present %></td><td class="text-amber"><%= r.leave %></td><td class="text-coral"><%= r.absent %></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+        <% if (!rows.length) { %><div class="empty"><i class="bi bi-people"></i><p>Nobody to show.</p></div><% } %>
+    </div>
+
+    <% if (canEdit) { %>
+    <div class="panel mt-4">
+        <div class="panel-head"><h5><i class="bi bi-pencil-square me-2"></i>Fix a record (HR)</h5></div>
+        <form action="/attendance/mark" method="POST" class="row g-2 align-items-end">
+            <div class="col-md-4"><label class="form-label small">Employee</label>
+                <select name="employee" class="form-select" required><% employees.forEach(e => { %><option value="<%= e._id %>"><%= e.name %> (<%= e.employeeId %>)</option><% }) %></select></div>
+            <div class="col-md-2"><label class="form-label small">Date</label><input type="date" name="date" class="form-control" max="<%= today %>" value="<%= today %>" required></div>
+            <div class="col-md-2"><label class="form-label small">Check in</label><input type="time" name="checkIn" class="form-control"></div>
+            <div class="col-md-2"><label class="form-label small">Check out</label><input type="time" name="checkOut" class="form-control"></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary">Save</button></div>
+        </form>
+        <p class="small text-secondary mt-2 mb-0">Leave both times empty to remove the record for that day.</p>
+    </div>
+    <% } %>
+</div>
+<%- include('layout/footer') %>

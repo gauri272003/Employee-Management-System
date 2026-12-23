@@ -19,3 +19,13 @@ services:
         sync: false
       - key: SESSION_SECRET
         generateValue: true
+      - key: COMPANY_NAME
+        value: Employee Hub
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false

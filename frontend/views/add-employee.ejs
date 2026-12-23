@@ -103,12 +103,9 @@
                                     </span>
                                     <select class="form-select" id="department" name="department" required>
                                         <option value="">Select Department</option>
-                                        <option value="IT" <%= typeof formData !== 'undefined' && formData.department==='IT' ? 'selected' : '' %>>IT</option>
-                                        <option value="HR" <%= typeof formData !== 'undefined' && formData.department==='HR' ? 'selected' : '' %>>HR</option>
-                                        <option value="Finance" <%= typeof formData !== 'undefined' && formData.department==='Finance' ? 'selected' : '' %>>Finance</option>
-                                        <option value="Marketing" <%= typeof formData !== 'undefined' && formData.department==='Marketing' ? 'selected' : '' %>>Marketing</option>
-                                        <option value="Sales" <%= typeof formData !== 'undefined' && formData.department==='Sales' ? 'selected' : '' %>>Sales</option>
-                                        <option value="Operations" <%= typeof formData !== 'undefined' && formData.department==='Operations' ? 'selected' : '' %>>Operations</option>
+                                        <% departments.forEach(d => { %>
+                                            <option value="<%= d.name %>" <%= typeof formData !== 'undefined' && formData.department===d.name ? 'selected' : '' %>><%= d.name %></option>
+                                        <% }) %>
                                     </select>
                                 </div>
                                 <div class="invalid-feedback">
@@ -174,12 +171,13 @@
                                 <div class="input-group">
                                     <span class="input-group-text"><i class="bi bi-toggle-on"></i></span>
                                     <select class="form-select" id="status" name="status" required>
-                                        <option value="Active" <%= typeof formData !== 'undefined' && formData.status==='Active' ? 'selected' : 'selected' %>>Active</option>
+                                        <option value="Active" <%= typeof formData !== 'undefined' && formData.status==='Inactive' ? '' : 'selected' %>>Active</option>
                                         <option value="Inactive" <%= typeof formData !== 'undefined' && formData.status==='Inactive' ? 'selected' : '' %>>Inactive</option>
                                     </select>
                                 </div>
                             </div>
 
+                            <%- include('partials/access-fields', { data: typeof formData !== 'undefined' ? formData : {}, isEdit: false, hasPassword: false }) %>
                         </div>
 
                         <!-- Form Actions -->

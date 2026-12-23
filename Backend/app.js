@@ -10,6 +10,7 @@ const methodOverride = require('method-override');
 const cookieSession = require('cookie-session');
 const authRoutes = require('./routes/authRoutes');
 const employeeRoutes = require('./routes/employeeRoutes');
+const featureRoutes = require('./routes/featureRoutes');
 const { requireLogin } = require('./middleware/auth');
 
 const app = express();
@@ -60,9 +61,10 @@ app.use(
 // Login and logout pages (open to everyone)
 app.use('/', authRoutes);
 
-// Everything below needs a logged-in admin
+// Everything below needs a login
 app.use(requireLogin);
 app.use('/', employeeRoutes);
+app.use('/', featureRoutes);
 
 // ============================================
 // 404 ERROR HANDLER

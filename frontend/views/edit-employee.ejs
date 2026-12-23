@@ -109,12 +109,9 @@
                                     <span class="input-group-text"><i class="bi bi-building"></i></span>
                                     <select class="form-select" id="department" name="department" required>
                                         <option value="">Select Department</option>
-                                        <option value="IT" <%= employee.department === 'IT' ? 'selected' : '' %>>IT</option>
-                                        <option value="HR" <%= employee.department === 'HR' ? 'selected' : '' %>>HR</option>
-                                        <option value="Finance" <%= employee.department === 'Finance' ? 'selected' : '' %>>Finance</option>
-                                        <option value="Marketing" <%= employee.department === 'Marketing' ? 'selected' : '' %>>Marketing</option>
-                                        <option value="Sales" <%= employee.department === 'Sales' ? 'selected' : '' %>>Sales</option>
-                                        <option value="Operations" <%= employee.department === 'Operations' ? 'selected' : '' %>>Operations</option>
+                                        <% departments.forEach(d => { %>
+                                            <option value="<%= d.name %>" <%= employee.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+                                        <% }) %>
                                     </select>
                                 </div>
                                 <div class="invalid-feedback">
@@ -198,6 +195,8 @@
                                     </select>
                                 </div>
                             </div>
+
+                            <%- include('partials/access-fields', { data: employee, isEdit: true, hasPassword: typeof hasPassword !== 'undefined' && hasPassword }) %>
                         </div>
 
                         <!-- Info Alert -->

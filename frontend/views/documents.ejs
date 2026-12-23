@@ -1,0 +1,57 @@
+<%- include('layout/header') %>
+<% const size = (b) => b > 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.ceil(b / 1024) + ' KB'; %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head flex-wrap gap-2">
+                    <h5><i class="bi bi-folder2-open me-2"></i><%= isHr ? 'Employee documents' : 'My documents' %></h5>
+                    <% if (isHr) { %>
+                        <form method="GET"><select name="employee" class="form-select form-select-sm" onchange="this.form.submit()"><option value="">Everyone</option>
+                            <% employees.forEach(e => { %><option value="<%= e._id %>" <%= selected === String(e._id) ? 'selected' : '' %>><%= e.name %></option><% }) %></select></form>
+                    <% } %>
+                </div>
+                <% if (documents.length) { %>
+                <div class="table-responsive">
+                <table class="table align-middle mini-table">
+                    <thead><tr><% if (isHr) { %><th>Employee</th><% } %><th>Document</th><th>Type</th><th>Size</th><th>Uploaded</th><th class="text-end"></th></tr></thead>
+                    <tbody>
+                    <% documents.forEach(d => { %>
+                        <tr>
+                            <% if (isHr) { %><td><a href="/employees/<%= d.employee._id %>"><%= d.employee.name %></a></td><% } %>
+                            <td><i class="bi bi-<%= d.mimeType === 'application/pdf' ? 'file-earmark-pdf text-coral' : 'file-earmark-image text-blue' %> me-1"></i><strong><%= d.title %></strong><div class="small text-secondary"><%= d.fileName %></div></td>
+                            <td><%= types[d.type] %></td><td><%= size(d.size) %></td>
+                            <td class="small"><%= new Date(d.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %><div class="text-secondary">by <%= d.uploadedBy %></div></td>
+                            <td class="text-end text-nowrap">
+                                <a href="/documents/<%= d._id %>" target="_blank" rel="noopener" class="btn btn-sm btn-outline-light">Open</a>
+                                <a href="/documents/<%= d._id %>?download=1" class="btn btn-sm btn-outline-light"><i class="bi bi-download"></i></a>
+                                <% if (isHr || d.uploadedBy === user.name) { %>
+                                <form action="/documents/<%= d._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete this document?')"><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button></form>
+                                <% } %>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+                </div>
+                <% } else { %><div class="empty"><i class="bi bi-folder"></i><p>No documents yet.</p></div><% } %>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-upload me-2"></i>Upload</h5></div>
+                <form action="/documents" method="POST" enctype="multipart/form-data" class="d-grid gap-3">
+                    <% if (isHr) { %>
+                        <div><label class="form-label">Employee</label><select name="employee" class="form-select" required><% employees.forEach(e => { %><option value="<%= e._id %>" <%= selected === String(e._id) ? 'selected' : '' %>><%= e.name %> (<%= e.employeeId %>)</option><% }) %></select></div>
+                    <% } %>
+                    <div><label class="form-label">Type</label><select name="type" class="form-select"><% Object.entries(types).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+                    <div><label class="form-label">Title</label><input name="title" class="form-control" maxlength="120" placeholder="e.g. PAN card"></div>
+                    <div><label class="form-label">File</label><input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required><div class="form-text">PDF, JPG or PNG, up to 2 MB.</div></div>
+                    <button class="btn btn-primary"><i class="bi bi-cloud-upload me-1"></i>Upload</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>

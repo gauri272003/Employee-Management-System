@@ -46,14 +46,11 @@ const employeeSchema = new mongoose.Schema(
       match: [/^[0-9]{10}$/, 'Please provide a valid 10-digit phone number'],
     },
 
-    // Department
+    // Department (must match a name in the Department collection)
     department: {
       type: String,
       required: [true, 'Department is required'],
-      enum: {
-        values: ['IT', 'HR', 'Finance', 'Marketing', 'Sales', 'Operations'],
-        message: '{VALUE} is not a valid department',
-      },
+      trim: true,
     },
 
     // Designation/Job Title
@@ -94,6 +91,36 @@ const employeeSchema = new mongoose.Schema(
         message: '{VALUE} is not a valid status',
       },
       default: 'Active',
+    },
+
+    // What this person can do in the app
+    role: {
+      type: String,
+      enum: {
+        values: ['admin', 'hr', 'manager', 'employee'],
+        message: '{VALUE} is not a valid role',
+      },
+      default: 'employee',
+    },
+
+    // Reporting manager (another employee)
+    manager: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Employee',
+      default: null,
+    },
+
+    // Login password (bcrypt hash). Empty = this employee cannot log in yet
+    passwordHash: {
+      type: String,
+      select: false,
+    },
+
+    // Leave days left this year
+    leaveBalance: {
+      casual: { type: Number, default: 12, min: 0 },
+      sick: { type: Number, default: 8, min: 0 },
+      earned: { type: Number, default: 15, min: 0 },
     },
 
     // Soft delete flag - DO NOT permanently delete records
@@ -149,6 +176,16 @@ employeeSchema.pre('save', function (next) {
   }
   next();
 });
+
+// Set / check the login password
+const bcrypt = require('bcryptjs');
+employeeSchema.methods.setPassword = async function (plain) {
+  this.passwordHash = await bcrypt.hash(String(plain), 10);
+};
+employeeSchema.methods.checkPassword = function (plain) {
+  if (!this.passwordHash) return Promise.resolve(false);
+  return bcrypt.compare(String(plain || ''), this.passwordHash);
+};
 
 // Instance method to soft delete employee
 employeeSchema.methods.softDelete = function () {

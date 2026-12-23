@@ -28,25 +28,61 @@
             <span class="brand-name">Employee Hub</span>
         </a>
 
+        <%
+            const _can = (typeof can === 'function') ? can : () => false;
+            const _u = (typeof user !== 'undefined' && user) ? user : null;
+            const _path = (typeof currentPath !== 'undefined') ? currentPath : '';
+            const _on = (prefix, exact) => (exact ? _path === prefix : (_path === prefix || _path.startsWith(prefix + '/'))) ? 'active' : '';
+            const _hasRecord = _u && _u.id;
+            const _initials = _u ? _u.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'EH';
+        %>
         <nav class="side-nav">
             <span class="side-label">Menu</span>
-            <a class="side-link <%= title === 'Dashboard' ? 'active' : '' %>" href="/">
-                <i class="bi bi-grid-1x2-fill"></i><span>Overview</span>
-            </a>
-            <a class="side-link <%= title === 'Employee List' ? 'active' : '' %>" href="/employees">
-                <i class="bi bi-people-fill"></i><span>Employees</span>
-            </a>
-            <a class="side-link <%= title === 'Add Employee' ? 'active' : '' %>" href="/employees/add">
-                <i class="bi bi-person-plus-fill"></i><span>Add employee</span>
-            </a>
+            <a class="side-link <%= _on('/', true) %>" href="/"><i class="bi bi-grid-1x2-fill"></i><span>Overview</span></a>
+            <% if (_can('viewTeam')) { %>
+                <a class="side-link <%= _on('/employees') && _path !== '/employees/add' ? 'active' : '' %>" href="/employees"><i class="bi bi-people-fill"></i><span><%= _can('viewAllEmployees') ? 'Employees' : 'My team' %></span></a>
+            <% } else if (_hasRecord) { %>
+                <a class="side-link <%= _on('/employees') %>" href="/employees/<%= _u.id %>"><i class="bi bi-person-badge-fill"></i><span>My profile</span></a>
+            <% } %>
+            <% if (_can('manageDepartments')) { %>
+                <a class="side-link <%= _on('/departments') %>" href="/departments"><i class="bi bi-diagram-3-fill"></i><span>Departments</span></a>
+            <% } %>
+
+            <span class="side-label">Time off &amp; time</span>
+            <% if (_hasRecord) { %>
+                <a class="side-link <%= _on('/attendance', true) %>" href="/attendance"><i class="bi bi-clock-fill"></i><span>My attendance</span></a>
+            <% } %>
+            <% if (_can('viewTeam')) { %>
+                <a class="side-link <%= _on('/attendance/team') %>" href="/attendance/team"><i class="bi bi-calendar3"></i><span>Team attendance</span></a>
+            <% } %>
+            <% if (_hasRecord) { %>
+                <a class="side-link <%= _on('/leaves', true) %>" href="/leaves"><i class="bi bi-airplane-fill"></i><span>My leave</span></a>
+            <% } %>
+            <% if (_can('approveLeave')) { %>
+                <a class="side-link <%= _on('/leaves/approvals') %>" href="/leaves/approvals"><i class="bi bi-check2-square"></i><span>Leave approvals</span></a>
+            <% } %>
+            <a class="side-link <%= _on('/calendar') %>" href="/calendar"><i class="bi bi-megaphone-fill"></i><span>Holidays &amp; news</span></a>
+
+            <span class="side-label">Pay &amp; records</span>
+            <a class="side-link <%= _on('/payroll') %>" href="/payroll"><i class="bi bi-cash-stack"></i><span><%= _can('managePayroll') ? 'Payroll' : 'My payslips' %></span></a>
+            <a class="side-link <%= _on('/documents') %>" href="/documents"><i class="bi bi-folder-fill"></i><span>Documents</span></a>
+            <% if (_can('viewReports')) { %>
+                <a class="side-link <%= _on('/reports') %>" href="/reports"><i class="bi bi-file-earmark-bar-graph-fill"></i><span>Reports</span></a>
+            <% } %>
+            <% if (_can('manageAssets')) { %>
+                <a class="side-link <%= _on('/assets') %>" href="/assets"><i class="bi bi-laptop-fill"></i><span>Assets</span></a>
+            <% } %>
+            <a class="side-link <%= _on('/exit') %>" href="/exit"><i class="bi bi-door-open-fill"></i><span>Exit management</span></a>
+            <% if (_can('viewActivity')) { %>
+                <a class="side-link <%= _on('/activity') %>" href="/activity"><i class="bi bi-activity"></i><span>Activity log</span></a>
+            <% } %>
         </nav>
 
-        <% const adminName = (typeof admin !== 'undefined' && admin) ? admin.name : 'Admin'; %>
         <div class="side-footer">
-            <span class="avatar avatar-sm avatar-c0"><%= adminName.slice(0, 2).toUpperCase() %></span>
+            <span class="avatar avatar-sm avatar-c0"><%= _initials %></span>
             <div class="side-user">
-                <div class="side-user-name"><%= adminName %></div>
-                <div class="side-user-role"><%= (typeof admin !== 'undefined' && admin) ? admin.email : '' %></div>
+                <div class="side-user-name"><%= _u ? _u.name : 'Guest' %></div>
+                <div class="side-user-role"><%= _u ? ((typeof roleLabel !== 'undefined' ? roleLabel : _u.role) + ' · ' + _u.email) : '' %></div>
             </div>
             <form action="/logout" method="POST" class="ms-auto">
                 <button type="submit" class="logout-btn" title="Sign out" aria-label="Sign out">
@@ -60,7 +96,7 @@
     <div class="app-main">
         <header class="topbar">
             <div>
-                <h1 class="page-title"><%= title === 'Dashboard' ? 'Workforce overview' : title %></h1>
+                <h1 class="page-title"><%= title === 'Dashboard' ? (_can('viewTeam') ? 'Workforce overview' : 'My dashboard') : title %></h1>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0">
                         <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -71,13 +107,17 @@
                 </nav>
             </div>
             <div class="topbar-actions">
+                <% if (_can('viewTeam')) { %>
                 <form action="/employees" method="GET" class="top-search">
                     <i class="bi bi-search"></i>
                     <input type="text" name="search" placeholder="Search employees" aria-label="Search employees">
                 </form>
+                <% } %>
+                <% if (_can('manageEmployees')) { %>
                 <a href="/employees/add" class="btn btn-primary">
                     <i class="bi bi-plus-lg me-1"></i>Add employee
                 </a>
+                <% } %>
             </div>
         </header>
 

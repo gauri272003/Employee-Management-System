@@ -1,0 +1,63 @@
+<%- include('layout/header') %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-diagram-3 me-2"></i>Departments (<%= departments.length %>)</h5></div>
+                <div class="table-responsive">
+                <table class="table align-middle mini-table">
+                    <thead><tr><th>Name</th><th>Head</th><th>People</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                    <% departments.forEach(d => { const c = countMap[d.name] || { total: 0, active: 0 }; %>
+                        <tr>
+                            <td><strong><%= d.name %></strong><div class="small text-secondary"><%= d.description %></div></td>
+                            <td><%= d.head ? d.head.name : '—' %></td>
+                            <td><a href="/employees?department=<%= encodeURIComponent(d.name) %>"><%= c.total %></a> <span class="small text-secondary">(<%= c.active %> active)</span></td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-light" type="button" data-bs-toggle="collapse" data-bs-target="#edit-<%= d._id %>"><i class="bi bi-pencil"></i></button>
+                                <form action="/departments/<%= d._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Delete <%= d.name %>?')">
+                                    <button class="btn btn-sm btn-outline-danger" <%= c.total ? 'disabled title="Move people out first"' : '' %>><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                        <tr class="collapse" id="edit-<%= d._id %>">
+                            <td colspan="4">
+                                <form action="/departments/<%= d._id %>?_method=PUT" method="POST" class="row g-2">
+                                    <div class="col-md-3"><input name="name" class="form-control form-control-sm" value="<%= d.name %>" required maxlength="40"></div>
+                                    <div class="col-md-4"><input name="description" class="form-control form-control-sm" value="<%= d.description %>" placeholder="Description" maxlength="200"></div>
+                                    <div class="col-md-3">
+                                        <select name="head" class="form-select form-select-sm">
+                                            <option value="">No head</option>
+                                            <% people.forEach(p => { %><option value="<%= p._id %>" <%= d.head && String(d.head._id) === String(p._id) ? 'selected' : '' %>><%= p.name %> (<%= p.department %>)</option><% }) %>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-2 d-grid"><button class="btn btn-sm btn-primary">Save</button></div>
+                                </form>
+                            </td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-plus-circle me-2"></i>Add department</h5></div>
+                <form action="/departments" method="POST" class="d-grid gap-3">
+                    <div><label class="form-label">Name</label><input name="name" class="form-control" required maxlength="40" placeholder="e.g. Design"></div>
+                    <div><label class="form-label">Description</label><input name="description" class="form-control" maxlength="200"></div>
+                    <div><label class="form-label">Department head</label>
+                        <select name="head" class="form-select"><option value="">No head</option>
+                            <% people.forEach(p => { %><option value="<%= p._id %>"><%= p.name %> (<%= p.department %>)</option><% }) %>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Add department</button>
+                </form>
+                <p class="small text-secondary mt-3 mb-0">Renaming a department moves its people with it. A department can be deleted only when nobody is in it.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>

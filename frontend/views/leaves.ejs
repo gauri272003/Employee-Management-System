@@ -1,0 +1,62 @@
+<%- include('layout/header') %>
+<% const statusPill = { pending: 'pill-pending', approved: 'pill-active', rejected: 'pill-inactive', cancelled: 'pill-muted' }; %>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="row g-3 mb-4">
+        <% Object.entries({ casual: 'tone-blue', sick: 'tone-coral', earned: 'tone-teal' }).forEach(([t, tone]) => { %>
+            <div class="col-sm-4"><div class="stat-tile <%= tone %>"><div class="stat-top"><span><%= types[t] %></span><i class="bi bi-airplane"></i></div>
+                <div class="stat-value"><%= employee.leaveBalance[t] %></div><div class="stat-note">days left this year</div></div></div>
+        <% }) %>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-send me-2"></i>Apply for leave</h5></div>
+                <form action="/leaves" method="POST" class="d-grid gap-3">
+                    <div><label class="form-label">Type</label>
+                        <select name="type" class="form-select" required><% Object.entries(types).forEach(([k, v]) => { %><option value="<%= k %>"><%= v %></option><% }) %></select></div>
+                    <div class="row g-2">
+                        <div class="col-6"><label class="form-label">From</label><input type="date" name="from" class="form-control" value="<%= today %>" required></div>
+                        <div class="col-6"><label class="form-label">To</label><input type="date" name="to" class="form-control" value="<%= today %>" required></div>
+                    </div>
+                    <div><label class="form-label">Reason</label><textarea name="reason" class="form-control" rows="3" maxlength="500" required placeholder="A short reason for your manager"></textarea></div>
+                    <button class="btn btn-primary"><i class="bi bi-send me-1"></i>Send request</button>
+                </form>
+                <p class="small text-secondary mt-3 mb-0">Weekends and company holidays are not counted. Your manager gets an email and decides; you get an email back.</p>
+            </div>
+            <% if (holidays.length) { %>
+            <div class="panel mt-4">
+                <div class="panel-head"><h5><i class="bi bi-calendar-heart me-2"></i>Coming holidays</h5></div>
+                <ul class="kv-list"><% holidays.forEach(h => { %><li><span><%= fmt(h.date) %></span><%= h.name %></li><% }) %></ul>
+            </div>
+            <% } %>
+        </div>
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-list-check me-2"></i>My requests</h5></div>
+                <% if (leaves.length) { %>
+                <div class="table-responsive">
+                <table class="table align-middle mini-table">
+                    <thead><tr><th>Type</th><th>Dates</th><th>Days</th><th>Reason</th><th>Status</th><th></th></tr></thead>
+                    <tbody>
+                    <% leaves.forEach(l => { %>
+                        <tr>
+                            <td><%= types[l.type] %></td>
+                            <td class="text-nowrap"><%= fmt(l.from) %><%= l.to !== l.from ? ' – ' + fmt(l.to) : '' %></td>
+                            <td><%= l.days %></td>
+                            <td class="small"><%= l.reason %><% if (l.comment) { %><div class="text-secondary">“<%= l.comment %>” – <%= l.decidedBy %></div><% } %></td>
+                            <td><span class="pill <%= statusPill[l.status] %>"><%= l.status %></span><% if (l.decidedBy && !l.comment) { %><div class="small text-secondary">by <%= l.decidedBy %></div><% } %></td>
+                            <td class="text-end"><% if (l.status === 'pending') { %>
+                                <form action="/leaves/<%= l._id %>/cancel" method="POST" onsubmit="return confirm('Cancel this request?')"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+                            <% } %></td>
+                        </tr>
+                    <% }) %>
+                    </tbody>
+                </table>
+                </div>
+                <% } else { %><div class="empty"><i class="bi bi-airplane"></i><p>No leave requests yet.</p></div><% } %>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>

@@ -1,0 +1,58 @@
+<%- include('layout/header') %>
+<%
+    const codeInfo = { P: ['Present', 'c-p'], L: ['Leave', 'c-l'], H: ['Holiday', 'c-h'], W: ['Weekend', 'c-w'], A: ['Absent', 'c-a'], '': ['', 'c-x'] };
+    const first = new Date(row.cells[0].key + 'T00:00:00Z').getUTCDay();
+    const pad = (first + 6) % 7; // Monday first
+    const hours = row.cells.reduce((s, c) => s + (c.record && c.record.hours ? c.record.hours : 0), 0);
+%>
+<div class="container-fluid px-0">
+    <%- include('layout/flash') %>
+    <div class="row g-4">
+        <div class="col-lg-4">
+            <div class="panel text-center">
+                <div class="mini-label">Today</div>
+                <div class="clock" id="clock">--:--</div>
+                <div class="text-secondary small mb-3">Time zone: <%= timezone %></div>
+                <% if (!todayRecord || !todayRecord.checkIn) { %>
+                    <form action="/attendance/check-in" method="POST"><button class="btn btn-success btn-lg w-100"><i class="bi bi-box-arrow-in-right me-2"></i>Check in</button></form>
+                <% } else if (!todayRecord.checkOut) { %>
+                    <p>Checked in at <strong><%= timeLabel(todayRecord.checkIn) %></strong></p>
+                    <form action="/attendance/check-out" method="POST"><button class="btn btn-warning btn-lg w-100"><i class="bi bi-box-arrow-right me-2"></i>Check out</button></form>
+                <% } else { %>
+                    <p class="mb-1">In <strong><%= timeLabel(todayRecord.checkIn) %></strong> · Out <strong><%= timeLabel(todayRecord.checkOut) %></strong></p>
+                    <span class="pill pill-active" style="text-transform:none"><%= todayRecord.hours.toFixed(1) %> hours today</span>
+                <% } %>
+            </div>
+            <div class="row g-3 mt-1">
+                <div class="col-4"><div class="stat-tile tone-teal"><div class="stat-top"><span>Present</span></div><div class="stat-value"><%= row.present %></div></div></div>
+                <div class="col-4"><div class="stat-tile tone-amber"><div class="stat-top"><span>Leave</span></div><div class="stat-value"><%= row.leave %></div></div></div>
+                <div class="col-4"><div class="stat-tile tone-coral"><div class="stat-top"><span>Absent</span></div><div class="stat-value"><%= row.absent %></div></div></div>
+            </div>
+            <p class="small text-secondary mt-3"><%= hours.toFixed(1) %> hours logged in <%= monthLabel %>.</p>
+        </div>
+        <div class="col-lg-8">
+            <div class="panel">
+                <div class="panel-head"><h5><i class="bi bi-calendar3 me-2"></i>My month</h5><%- include('partials/month-nav') %></div>
+                <div class="cal-grid">
+                    <% ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => { %><div class="cal-head"><%= d %></div><% }) %>
+                    <% for (let i = 0; i < pad; i++) { %><div></div><% } %>
+                    <% row.cells.forEach(c => { const info = codeInfo[c.code]; %>
+                        <div class="cal-day <%= info[1] %> <%= c.key === today ? 'is-today' : '' %>" title="<%= holidayMap[c.key] || info[0] %>">
+                            <span class="cal-num"><%= Number(c.key.slice(8)) %></span>
+                            <span class="cal-tag"><%= holidayMap[c.key] ? holidayMap[c.key] : info[0] %></span>
+                            <% if (c.record && c.record.checkIn) { %><span class="cal-time"><%= timeLabel(c.record.checkIn).replace(/ ?[ap]m$/i, '') %>–<%= c.record.checkOut ? timeLabel(c.record.checkOut).replace(/ ?[ap]m$/i, '') : '…' %></span><% } %>
+                        </div>
+                    <% }) %>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<%- include('layout/footer') %>
+<script>
+(function () {
+    const el = document.getElementById('clock');
+    const tick = () => { el.textContent = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', timeZone: '<%= timezone %>' }); };
+    tick(); setInterval(tick, 10000);
+})();
+</script>

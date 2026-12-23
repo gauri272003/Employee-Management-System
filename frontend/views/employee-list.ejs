@@ -35,12 +35,9 @@
                         </label>
                         <select class="form-select" id="department" name="department">
                             <option value="">All Departments</option>
-                            <option value="IT" <%= filters.department === 'IT' ? 'selected' : '' %>>IT</option>
-                            <option value="HR" <%= filters.department === 'HR' ? 'selected' : '' %>>HR</option>
-                            <option value="Finance" <%= filters.department === 'Finance' ? 'selected' : '' %>>Finance</option>
-                            <option value="Marketing" <%= filters.department === 'Marketing' ? 'selected' : '' %>>Marketing</option>
-                            <option value="Sales" <%= filters.department === 'Sales' ? 'selected' : '' %>>Sales</option>
-                            <option value="Operations" <%= filters.department === 'Operations' ? 'selected' : '' %>>Operations</option>
+                            <% departments.forEach(d => { %>
+                                <option value="<%= d.name %>" <%= filters.department === d.name ? 'selected' : '' %>><%= d.name %></option>
+                            <% }) %>
                         </select>
                     </div>
 
@@ -91,9 +88,9 @@
                 <a href="/employees/export<%= exportQuery ? '?' + exportQuery : '' %>" class="btn btn-excel btn-sm">
                     <i class="bi bi-file-earmark-excel-fill me-1"></i>Export to Excel
                 </a>
-                <a href="/employees/add" class="btn btn-warning btn-sm">
+<% if (can('manageEmployees')) { %>                <a href="/employees/add" class="btn btn-warning btn-sm">
                     <i class="bi bi-person-plus-fill me-1"></i>Add New
-                </a>
+                </a><% } %>
             </div>
         </div>
         <div class="card-body p-0">
@@ -135,7 +132,10 @@
                                     <td>
                                         <span class="badge bg-info"><%= employee.department %></span>
                                     </td>
-                                    <td><%= employee.designation %></td>
+                                    <td><%= employee.designation %>
+                                        <% if (employee.role && employee.role !== 'employee') { %><span class="role-chip role-<%= employee.role %>"><%= ({admin:'Admin',hr:'HR',manager:'Manager'})[employee.role] %></span><% } %>
+                                        <% if (employee.manager) { %><div class="small text-secondary">Reports to <%= employee.manager.name %></div><% } %>
+                                    </td>
                                     <td>
                                         <span class="pill <%= employee.status === 'Active' ? 'pill-active' : 'pill-inactive' %>">
                                             <i class="bi bi-<%= employee.status === 'Active' ? 'check-circle' : 'x-circle' %> me-1"></i>
@@ -152,6 +152,7 @@
                                                 <i class="bi bi-eye-fill"></i>
                                             </a>
                                             
+                                            <% if (can('manageEmployees')) { %>
                                             <!-- Edit Button -->
                                             <a href="/employees/<%= employee._id %>/edit" 
                                                class="btn btn-outline-warning"
@@ -169,6 +170,7 @@
                                                     title="Delete Employee">
                                                 <i class="bi bi-trash-fill"></i>
                                             </button>
+                                            <% } %>
                                         </div>
                                     </td>
                                 </tr>
@@ -189,9 +191,9 @@
                         <% } %>
                     </p>
                     <% if (!filters.search && !filters.department && !filters.status) { %>
-                        <a href="/employees/add" class="btn btn-warning mt-2">
+<% if (can('manageEmployees')) { %>                        <a href="/employees/add" class="btn btn-warning mt-2">
                             <i class="bi bi-person-plus-fill me-2"></i>Add First Employee
-                        </a>
+                        </a><% } %>
                     <% } %>
                 </div>
             <% } %>
