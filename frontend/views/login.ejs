@@ -21,10 +21,10 @@
         <div>
             <h2 class="login-pitch">Manage your whole team from one place.</h2>
             <ul class="login-points">
-                <li><i class="bi bi-pie-chart-fill"></i>Live dashboard with department charts</li>
-                <li><i class="bi bi-people-fill"></i>Add, edit, search and filter employees</li>
-                <li><i class="bi bi-file-earmark-excel-fill"></i>Export your employee list to Excel</li>
-                <li><i class="bi bi-shield-lock-fill"></i>Admin-only access</li>
+                <li><i class="bi bi-shield-lock-fill"></i>Role-based access for Admin, HR, Managers and Employees</li>
+                <li><i class="bi bi-calendar-check-fill"></i>Attendance and leave with approvals</li>
+                <li><i class="bi bi-cash-stack"></i>Payroll with PDF payslips</li>
+                <li><i class="bi bi-door-open-fill"></i>Exit management, assets and reports</li>
             </ul>
         </div>
         <span class="login-foot">Node.js · Express · MongoDB</span>
@@ -33,7 +33,7 @@
     <div class="login-main">
         <div class="login-card">
             <h1>Welcome back</h1>
-            <p class="login-sub">Sign in to your admin account</p>
+            <p class="login-sub">Sign in with your work email</p>
 
             <% if (typeof loggedOut !== 'undefined' && loggedOut) { %>
                 <div class="alert alert-success py-2"><i class="bi bi-check-circle me-2"></i>You're signed out.</div>
@@ -54,7 +54,7 @@
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-envelope"></i></span>
                         <input type="email" class="form-control" id="email" name="email" value="<%= email %>"
-                               placeholder="admin@company.com" autocomplete="username" required autofocus>
+                               placeholder="you@company.com" autocomplete="username" required autofocus>
                     </div>
                 </div>
                 <div class="mb-4">
