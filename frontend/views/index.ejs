@@ -19,32 +19,32 @@
     <!-- Stat tiles -->
     <div class="row g-3 mb-4">
         <div class="col-xl-3 col-sm-6">
-            <div class="stat-tile tone-blue">
+            <a href="/employees" class="stat-tile tone-blue" title="View all employees">
                 <div class="stat-top"><span>Total employees</span><i class="bi bi-people-fill"></i></div>
                 <div class="stat-value"><%= stats.total %></div>
                 <div class="stat-note">Across all departments</div>
-            </div>
+            </a>
         </div>
         <div class="col-xl-3 col-sm-6">
-            <div class="stat-tile tone-teal">
+            <a href="/employees?status=Active" class="stat-tile tone-teal" title="View active employees">
                 <div class="stat-top"><span>Active</span><i class="bi bi-person-check-fill"></i></div>
                 <div class="stat-value"><%= stats.active %></div>
                 <div class="stat-note"><%= activeRate %>% of workforce</div>
-            </div>
+            </a>
         </div>
         <div class="col-xl-3 col-sm-6">
-            <div class="stat-tile tone-coral">
+            <a href="/employees?status=Inactive" class="stat-tile tone-coral" title="View inactive employees">
                 <div class="stat-top"><span>Inactive</span><i class="bi bi-person-dash-fill"></i></div>
                 <div class="stat-value"><%= stats.inactive %></div>
                 <div class="stat-note">Not currently working</div>
-            </div>
+            </a>
         </div>
         <div class="col-xl-3 col-sm-6">
-            <div class="stat-tile tone-amber">
+            <a href="#departments" class="stat-tile tone-amber" title="See departments">
                 <div class="stat-top"><span>Departments</span><i class="bi bi-diagram-3-fill"></i></div>
                 <div class="stat-value"><%= stats.departments %></div>
                 <div class="stat-note">With at least one person</div>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -66,9 +66,11 @@
                         <ul class="legend">
                             <% slices.forEach(s => { %>
                                 <li>
-                                    <span class="dot" style="background: <%= s.color %>;"></span>
-                                    <span class="legend-name"><%= s.name %></span>
-                                    <span class="legend-val"><%= s.count %> · <%= s.pct %>%</span>
+                                    <a href="/employees?department=<%= encodeURIComponent(s.name) %>" class="legend-link">
+                                        <span class="dot" style="background: <%= s.color %>;"></span>
+                                        <span class="legend-name"><%= s.name %></span>
+                                        <span class="legend-val"><%= s.count %> · <%= s.pct %>%</span>
+                                    </a>
                                 </li>
                             <% }); %>
                         </ul>
@@ -115,17 +117,17 @@
 
     <!-- Department bars -->
     <% if (slices.length > 0) { %>
-    <div class="panel mt-3">
+    <div class="panel mt-3" id="departments">
         <div class="panel-head">
             <h5><i class="bi bi-bar-chart-fill me-2"></i>Department breakdown</h5>
         </div>
         <div class="bars">
             <% slices.forEach(s => { %>
-                <div class="bar-row">
+                <a href="/employees?department=<%= encodeURIComponent(s.name) %>" class="bar-row" title="View <%= s.name %> employees">
                     <span class="bar-label"><%= s.name %></span>
                     <div class="bar-track"><div class="bar-fill" style="width: <%= Math.max(s.pct, 3) %>%; background: <%= s.color %>;"></div></div>
                     <span class="bar-val"><%= s.count %></span>
-                </div>
+                </a>
             <% }); %>
         </div>
     </div>

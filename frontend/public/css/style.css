@@ -443,3 +443,16 @@ hr { border-color: var(--line); opacity: 1; }
   color: var(--teal) !important;
 }
 .btn-excel:hover { background: rgba(93, 202, 165, 0.22) !important; color: #9FE1CB !important; }
+
+/* ---------- Clickable dashboard items ---------- */
+a.stat-tile { display: block; color: inherit; text-decoration: none; cursor: pointer; }
+a.stat-tile:hover { color: inherit; border-color: var(--tone); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); }
+a.stat-tile:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+a.stat-tile .stat-note::after { content: ' \2192'; opacity: 0; transition: opacity 0.15s; }
+a.stat-tile:hover .stat-note::after { opacity: 1; }
+.legend-link { display: flex; align-items: center; gap: 10px; width: 100%; color: inherit; border-radius: 6px; }
+.legend-link:hover { color: var(--text); }
+.legend-link:hover .legend-name { text-decoration: underline; }
+a.bar-row { color: inherit; padding: 4px 6px; margin: -4px -6px; border-radius: 8px; }
+a.bar-row:hover { background: var(--panel-2); color: inherit; }
+html { scroll-behavior: smooth; }
