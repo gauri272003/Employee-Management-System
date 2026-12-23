@@ -400,3 +400,46 @@ hr { border-color: var(--line); opacity: 1; }
 }
 
 .table td small { white-space: nowrap; }
+
+/* ---------- Sidebar user + logout ---------- */
+.side-user { min-width: 0; }
+.side-user-role { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
+.logout-btn {
+  background: transparent; border: 1px solid var(--line-strong); color: var(--text-soft);
+  width: 32px; height: 32px; border-radius: 8px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.logout-btn:hover { background: rgba(240, 153, 123, 0.15); color: var(--coral); border-color: var(--coral); }
+
+/* ---------- Login page ---------- */
+.login-page { display: flex; min-height: 100vh; }
+.login-side {
+  width: 44%; background: var(--bg-deep); border-right: 1px solid var(--line);
+  padding: 40px 48px; display: flex; flex-direction: column; justify-content: space-between;
+}
+.login-pitch { font-size: 32px; font-weight: 700; line-height: 1.25; letter-spacing: -0.5px; margin-bottom: 24px; max-width: 420px; }
+.login-points { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 14px; }
+.login-points li { display: flex; align-items: center; gap: 12px; color: var(--text-soft); font-size: 15px; }
+.login-points i {
+  width: 34px; height: 34px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(55, 138, 221, 0.15); color: var(--blue-soft);
+}
+.login-foot { color: var(--text-dim); font-size: 13px; }
+.login-main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+.login-card {
+  width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 16px; padding: 32px;
+}
+.login-card h1 { font-size: 24px; font-weight: 700; margin: 0 0 4px; }
+.login-sub { color: var(--text-dim); margin-bottom: 24px; }
+.login-card .input-group .btn { border-radius: 0 10px 10px 0; }
+@media (max-width: 900px) {
+  .login-side { display: none; }
+}
+
+/* ---------- Export button ---------- */
+.btn-excel {
+  background: rgba(93, 202, 165, 0.12) !important; border: 1px solid rgba(93, 202, 165, 0.45) !important;
+  color: var(--teal) !important;
+}
+.btn-excel:hover { background: rgba(93, 202, 165, 0.22) !important; color: #9FE1CB !important; }

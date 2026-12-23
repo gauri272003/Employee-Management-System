@@ -86,9 +86,15 @@
                 Employee List
                 <span class="badge bg-primary ms-2"><%= employees.length %></span>
             </h5>
-            <a href="/employees/add" class="btn btn-warning btn-sm">
-                <i class="bi bi-person-plus-fill me-1"></i>Add New
-            </a>
+            <% const exportQuery = new URLSearchParams(Object.entries(filters).filter(([, val]) => val)).toString(); %>
+            <div class="d-flex gap-2">
+                <a href="/employees/export<%= exportQuery ? '?' + exportQuery : '' %>" class="btn btn-excel btn-sm">
+                    <i class="bi bi-file-earmark-excel-fill me-1"></i>Export to Excel
+                </a>
+                <a href="/employees/add" class="btn btn-warning btn-sm">
+                    <i class="bi bi-person-plus-fill me-1"></i>Add New
+                </a>
+            </div>
         </div>
         <div class="card-body p-0">
             <% if (employees.length > 0) { %>

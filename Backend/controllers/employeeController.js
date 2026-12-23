@@ -9,6 +9,22 @@ const Employee = require('../models/Employee');
 // Escape special characters so user search text is matched literally
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Build the MongoDB filter from the list page's search, department and status
+const buildFilter = ({ search, department, status } = {}) => {
+  const filter = { isDeleted: false };
+  if (search) {
+    const pattern = escapeRegex(String(search).trim());
+    filter.$or = [
+      { name: { $regex: pattern, $options: 'i' } },
+      { employeeId: { $regex: pattern, $options: 'i' } },
+      { email: { $regex: pattern, $options: 'i' } },
+    ];
+  }
+  if (department) filter.department = String(department);
+  if (status) filter.status = String(status);
+  return filter;
+};
+
 // Render the "not found" page for bad or unknown employee links
 const renderNotFound = (res) =>
   res.status(404).render('error', {
@@ -146,29 +162,7 @@ exports.addEmployee = async (req, res) => {
 exports.getAllEmployees = async (req, res) => {
   try {
     const { search, department, status } = req.query;
-
-    // Build query filter
-    let filter = { isDeleted: false };
-
-    // Search by name, employee ID, or email
-    if (search) {
-      const pattern = escapeRegex(String(search).trim());
-      filter.$or = [
-        { name: { $regex: pattern, $options: 'i' } },
-        { employeeId: { $regex: pattern, $options: 'i' } },
-        { email: { $regex: pattern, $options: 'i' } },
-      ];
-    }
-
-    // Filter by department
-    if (department) {
-      filter.department = department;
-    }
-
-    // Filter by status
-    if (status) {
-      filter.status = status;
-    }
+    const filter = buildFilter(req.query);
 
     // Get employees with filters
     const employees = await Employee.find(filter).sort({ createdAt: -1 });
@@ -407,6 +401,83 @@ exports.getEmployeeStats = async (req, res) => {
     res.status(500).json({
       success: false,
       message: 'Error fetching statistics',
+      error: error.message,
+    });
+  }
+};
+
+/**
+ * @desc    Download the employee list (with current filters) as an Excel file
+ * @route   GET /employees/export
+ */
+exports.exportEmployees = async (req, res) => {
+  try {
+    const ExcelJS = require('exceljs');
+    const employees = await Employee.find(buildFilter(req.query)).sort({ employeeId: 1 });
+
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'Employee Hub';
+    workbook.created = new Date();
+    const sheet = workbook.addWorksheet('Employees', {
+      views: [{ state: 'frozen', ySplit: 1 }],
+    });
+
+    sheet.columns = [
+      { header: 'Employee ID', key: 'employeeId', width: 14 },
+      { header: 'Name', key: 'name', width: 24 },
+      { header: 'Email', key: 'email', width: 30 },
+      { header: 'Phone', key: 'phone', width: 14 },
+      { header: 'Department', key: 'department', width: 14 },
+      { header: 'Designation', key: 'designation', width: 24 },
+      { header: 'Joining Date', key: 'joiningDate', width: 14, style: { numFmt: 'dd-mmm-yyyy' } },
+      { header: 'Salary (INR)', key: 'salary', width: 14, style: { numFmt: '#,##0' } },
+      { header: 'Status', key: 'status', width: 11 },
+    ];
+
+    employees.forEach((emp) =>
+      sheet.addRow({
+        employeeId: emp.employeeId,
+        name: emp.name,
+        email: emp.email,
+        phone: emp.phone,
+        department: emp.department,
+        designation: emp.designation,
+        joiningDate: emp.joiningDate,
+        salary: emp.salary,
+        status: emp.status,
+      })
+    );
+
+    // Header style: bold white text on navy
+    const header = sheet.getRow(1);
+    header.height = 22;
+    header.eachCell((cell) => {
+      cell.font = { bold: true, color: { argb: 'FFFFFFFF' } };
+      cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF12263F' } };
+      cell.alignment = { vertical: 'middle' };
+    });
+
+    // Colour the Status cells green (Active) or orange (Inactive)
+    sheet.getColumn('status').eachCell((cell, rowNumber) => {
+      if (rowNumber === 1) return;
+      const active = cell.value === 'Active';
+      cell.font = { bold: true, color: { argb: active ? 'FF0F6E56' : 'FF993C1D' } };
+    });
+
+    sheet.autoFilter = { from: 'A1', to: 'I1' };
+
+    const date = new Date().toISOString().slice(0, 10);
+    res.setHeader(
+      'Content-Type',
+      'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    );
+    res.setHeader('Content-Disposition', `attachment; filename="employees-${date}.xlsx"`);
+    await workbook.xlsx.write(res);
+    res.end();
+  } catch (error) {
+    console.error('Export Error:', error);
+    res.status(500).render('error', {
+      message: 'Error exporting employees',
       error: error.message,
     });
   }

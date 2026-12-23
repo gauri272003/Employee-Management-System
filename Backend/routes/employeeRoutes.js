@@ -32,6 +32,9 @@ router.get('/employees/add', employeeController.renderAddForm);
  */
 router.get('/employees', employeeController.getAllEmployees);
 
+// Download employee list as Excel (must come before /employees/:id)
+router.get('/employees/export', employeeController.exportEmployees);
+
 /**
  * @route   GET /employees/:id
  * @desc    View single employee profile

@@ -41,12 +41,18 @@
             </a>
         </nav>
 
+        <% const adminName = (typeof admin !== 'undefined' && admin) ? admin.name : 'Admin'; %>
         <div class="side-footer">
-            <span class="avatar avatar-sm avatar-c0">AD</span>
-            <div>
-                <div class="side-user-name">Admin</div>
-                <div class="side-user-role">HR manager</div>
+            <span class="avatar avatar-sm avatar-c0"><%= adminName.slice(0, 2).toUpperCase() %></span>
+            <div class="side-user">
+                <div class="side-user-name"><%= adminName %></div>
+                <div class="side-user-role"><%= (typeof admin !== 'undefined' && admin) ? admin.email : '' %></div>
             </div>
+            <form action="/logout" method="POST" class="ms-auto">
+                <button type="submit" class="logout-btn" title="Sign out" aria-label="Sign out">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+            </form>
         </div>
     </aside>
 
