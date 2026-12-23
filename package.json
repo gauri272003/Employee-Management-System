@@ -2,10 +2,10 @@
   "name": "gyanvix-employee-management",
   "version": "1.0.0",
   "description": "Employee Management System for Gyanvix Company",
-  "main": "backend/server.js",
+  "main": "Backend/server.js",
   "scripts": {
-    "start": "node backend/server.js",
-    "dev": "nodemon backend/server.js"
+    "start": "node Backend/server.js",
+    "dev": "nodemon Backend/server.js"
   },
   "keywords": [
     "employee",

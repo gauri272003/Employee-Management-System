@@ -13,8 +13,6 @@ const connectDB = async () => {
   try {
     // Connection options
     const options = {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
     };
 
     // Connect to MongoDB
